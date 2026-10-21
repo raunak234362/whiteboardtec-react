@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { Dialog } from "@headlessui/react";
 import Service from "../../config/service";
+import { optimizeCloudinaryImage } from "../../utils/optimizeCloudinaryImage";
 
 interface ImageModalProps {
   projectID: string;
@@ -18,15 +19,48 @@ interface ImageModalProps {
 export const ImageModal: React.FC<ImageModalProps> = ({
   projectID,
   onClose,
+  imageList,
+  title,
+  description,
+  location,
+  softwareUsed,
+  projectType,
+  ProjectStatus,
 }) => {
-  const [imageData, setImageData] = useState<any>(null);
+  interface GalleryImageData {
+    title: string;
+    description: string;
+    type: string;
+    otherType: string;
+    images: string[];
+    department: string;
+    projectLocation: string;
+    technologyUsed: string;
+    designingSoftware: string;
+    projectStatus: string;
+    softwareUsed: string;
+  }
+
+  const [imageData, setImageData] = useState<GalleryImageData>({
+    title: title || "Untitled Project",
+    description: description || "No Scope available",
+    type: projectType || "Not specified",
+    otherType: "Not specified",
+    images: imageList.filter(Boolean),
+    department: "Not specified",
+    projectLocation: location || "Not specified",
+    technologyUsed: softwareUsed || "Not specified",
+    designingSoftware: "Not specified",
+    projectStatus: ProjectStatus || "Not specified",
+    softwareUsed: softwareUsed || "Not specified",
+  });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<"next" | "prev" | null>(
     null
   );
 
   interface GalleryFile {
-    secureUrl: string;
+    secureUrl?: string;
   }
   interface GalleryResponse {
     images?: GalleryFile[] | string[] | GalleryFile;
@@ -37,87 +71,125 @@ export const ImageModal: React.FC<ImageModalProps> = ({
     location?: string;
     projectLocation?: string;
     technologyused?: string;
-    designingSoftware?: string; // Add this key to the interface
+    technologyUsed?: string;
+    otherType?: string;
+    designingSoftware?: string;
     status?: string;
     ProjectStatus?: string;
     softwareUsed?: string;
     type?: string;
-    [key: string]: any;
   }
 
-  const fetchImageData = async () => {
-    try {
-      const response: GalleryResponse = await Service.getGalleryProjectById(
-        projectID
-      );
-
-      let images: string[] = [];
-      if (Array.isArray(response.images)) {
-        if (typeof response.images[0] === "string") {
-          images = response.images as string[];
-        } else {
-          images = (response.images as GalleryFile[]).map((f) => f.secureUrl);
-        }
-      } else if (
-        response.images &&
-        "secureUrl" in (response.images as GalleryFile)
-      ) {
-        images = [(response.images as GalleryFile).secureUrl];
-      }
-
-      setImageData({
-        title: response.projectTitle || response.title || "Untitled Project",
-        description: response.description || "No Scope available",
-        type: response.type || "Not specified",
-        otherType: response.otherType || "Not specified",
-        images,
-        department: response.department || "Not specified",
-        projectLocation:
-          response.location || response.projectLocation || "Not specified",
-        technologyUsed:
-          response.technologyused || response.technologyUsed || "Not specified",
-        designingSoftware: response.designingSoftware || "Not specified", // Added this line
-        projectStatus:
-          response.status || response.ProjectStatus || "Not specified",
-        softwareUsed: response.softwareUsed || "Not specified",
-      });
-
-      setCurrentIndex(0);
-    } catch {
-      setImageData(null);
-    }
-  };
-
   useEffect(() => {
-    if (projectID) fetchImageData();
-  }, [projectID]);
+    let isCurrentProject = true;
 
-  const nextImage = () => {
-    if (imageData?.images?.length > 0) {
+    setImageData({
+      title: title || "Untitled Project",
+      description: description || "No Scope available",
+      type: projectType || "Not specified",
+      otherType: "Not specified",
+      images: imageList.filter(Boolean),
+      department: "Not specified",
+      projectLocation: location || "Not specified",
+      technologyUsed: softwareUsed || "Not specified",
+      designingSoftware: "Not specified",
+      projectStatus: ProjectStatus || "Not specified",
+      softwareUsed: softwareUsed || "Not specified",
+    });
+    setCurrentIndex(0);
+
+    const fetchImageData = async () => {
+      try {
+        const response: GalleryResponse = await Service.getGalleryProjectById(
+          projectID
+        );
+
+        let images: string[] = [];
+        if (Array.isArray(response.images)) {
+          images = response.images.map((image) =>
+            typeof image === "string" ? image : image.secureUrl || ""
+          );
+        } else if (
+          response.images
+        ) {
+          images = [
+            typeof response.images === "string"
+              ? response.images
+              : response.images.secureUrl || "",
+          ];
+        }
+
+        if (!isCurrentProject) return;
+
+        const loadedImages = images.filter(Boolean);
+        setImageData({
+          title: response.projectTitle || response.title || "Untitled Project",
+          description: response.description || "No Scope available",
+          type: response.type || "Not specified",
+          otherType: response.otherType || "Not specified",
+          images: (loadedImages.length > 0 ? loadedImages : imageList)
+            .filter(Boolean)
+            .map((image) => optimizeCloudinaryImage(image, 1600)),
+          department: response.department || "Not specified",
+          projectLocation:
+            response.location || response.projectLocation || "Not specified",
+          technologyUsed:
+            response.technologyused || response.technologyUsed || "Not specified",
+          designingSoftware: response.designingSoftware || "Not specified",
+          projectStatus:
+            response.status || response.ProjectStatus || "Not specified",
+          softwareUsed: response.softwareUsed || "Not specified",
+        });
+        setCurrentIndex(0);
+      } catch (error) {
+        if (isCurrentProject) {
+          console.error("Failed to load gallery project details:", error);
+        }
+      }
+    };
+
+    if (projectID) void fetchImageData();
+
+    return () => {
+      isCurrentProject = false;
+    };
+  }, [
+    projectID,
+    imageList,
+    title,
+    description,
+    location,
+    softwareUsed,
+    projectType,
+    ProjectStatus,
+  ]);
+
+  const nextImage = useCallback(() => {
+    const imageCount = imageData?.images.length || 0;
+    if (imageCount > 0) {
       setSlideDirection("next");
-      setCurrentIndex((prev) => (prev + 1) % imageData.images.length);
+      setCurrentIndex((prev) => (prev + 1) % imageCount);
     }
-  };
+  }, [imageData?.images.length]);
 
   const prevImage = () => {
-    if (imageData?.images?.length > 0) {
+    const imageCount = imageData?.images.length || 0;
+    if (imageCount > 0) {
       setSlideDirection("prev");
-      setCurrentIndex(
-        (prev) => (prev - 1 + imageData.images.length) % imageData.images.length
-      );
+      setCurrentIndex((prev) => (prev - 1 + imageCount) % imageCount);
     }
   };
 
   // Automatic slide every 3 seconds
   useEffect(() => {
-    if (imageData?.images?.length > 1) {
+    if ((imageData?.images.length || 0) > 1) {
       const interval = setInterval(() => {
         nextImage();
       }, 3000);
 
       return () => clearInterval(interval);
     }
-  }, [imageData]);
+  }, [imageData?.images.length, nextImage]);
 
   return (
     <Dialog
@@ -126,13 +198,15 @@ export const ImageModal: React.FC<ImageModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-lg  overflow-auto"
     >
       <Dialog.Panel className="relative flex flex-col w-[90%] md:w-[60%]  bg-white rounded-2xl shadow-2xl overflow-auto">
-        {imageData?.images?.length > 0 ? (
+        {imageData.images.length > 0 ? (
           <div className="flex flex-col md:flex-col md:space-x-8 max-md:h-[95vh] md:overflow-hidden ">
             {/* Image Viewer */}
             <div className="relative flex items-center justify-center p-5 bg-gray-100 md:w-full overflow-hidden">
               <img
                 src={imageData.images[currentIndex]}
                 alt={`Project image ${currentIndex + 1}`}
+                decoding="async"
+                fetchPriority="high"
                 className={`w-full h-[55vh] object-contain rounded-lg shadow-md transition-transform duration-2000 ease-in-out ${
                   slideDirection === "next"
                     ? "animate-slide-in-right"
