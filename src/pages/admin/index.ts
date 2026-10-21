@@ -17,6 +17,8 @@ import RebarEstimation from "./servicescontent/RebarEstimation";
 import EditProjectStation from "./projectstation/Projectstationedit";
 import EditCareers from "./careers/Careersedit";
 import EditConnect from "./connect/Connectedit";
+import EditNotification from "./EditNotification";
+import WhyUs from "./whyUs/WhyUs";
 
 export {
     Login,
@@ -37,5 +39,7 @@ export {
     RebarEstimation,
     EditProjectStation,
     EditCareers,
-    EditConnect
+    EditConnect,
+    EditNotification,
+    WhyUs
 }

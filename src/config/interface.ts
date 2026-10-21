@@ -46,6 +46,7 @@ export interface IProject {
   projectID?: any;
   otherType: string;
   title: string;
+  link?: string;
   description: string;
   location: string;
   type: string;
@@ -134,3 +135,12 @@ export interface leadershipInterface {
  profilePic:JSON;
  designation:string;
 }
+export interface whyUsPicInterface {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  image: string[] | JSON;
+  order: number;
+}
+

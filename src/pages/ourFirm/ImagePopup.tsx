@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { Dialog } from "@headlessui/react";
+import ReactPlayer from "react-player";
 import Service from "../../config/service";
 import { optimizeCloudinaryImage } from "../../utils/optimizeCloudinaryImage";
 
@@ -71,9 +72,8 @@ export const ImageModal: React.FC<ImageModalProps> = ({
     location?: string;
     projectLocation?: string;
     technologyused?: string;
-    technologyUsed?: string;
-    otherType?: string;
-    designingSoftware?: string;
+    designingSoftware?: string; // Add this key to the interface
+    link?: string;
     status?: string;
     ProjectStatus?: string;
     softwareUsed?: string;
@@ -104,92 +104,81 @@ export const ImageModal: React.FC<ImageModalProps> = ({
           projectID
         );
 
-        let images: string[] = [];
-        if (Array.isArray(response.images)) {
-          images = response.images.map((image) =>
-            typeof image === "string" ? image : image.secureUrl || ""
-          );
-        } else if (
-          response.images
-        ) {
-          images = [
-            typeof response.images === "string"
-              ? response.images
-              : response.images.secureUrl || "",
-          ];
+      let images: string[] = [];
+      if (Array.isArray(response.images)) {
+        if (typeof response.images[0] === "string") {
+          images = response.images as string[];
+        } else {
+          images = (response.images as GalleryFile[]).map((f) => f.secureUrl);
         }
-
-        if (!isCurrentProject) return;
-
-        const loadedImages = images.filter(Boolean);
-        setImageData({
-          title: response.projectTitle || response.title || "Untitled Project",
-          description: response.description || "No Scope available",
-          type: response.type || "Not specified",
-          otherType: response.otherType || "Not specified",
-          images: (loadedImages.length > 0 ? loadedImages : imageList)
-            .filter(Boolean)
-            .map((image) => optimizeCloudinaryImage(image, 1600)),
-          department: response.department || "Not specified",
-          projectLocation:
-            response.location || response.projectLocation || "Not specified",
-          technologyUsed:
-            response.technologyused || response.technologyUsed || "Not specified",
-          designingSoftware: response.designingSoftware || "Not specified",
-          projectStatus:
-            response.status || response.ProjectStatus || "Not specified",
-          softwareUsed: response.softwareUsed || "Not specified",
-        });
-        setCurrentIndex(0);
-      } catch (error) {
-        if (isCurrentProject) {
-          console.error("Failed to load gallery project details:", error);
-        }
+      } else if (
+        response.images &&
+        "secureUrl" in (response.images as GalleryFile)
+      ) {
+        images = [(response.images as GalleryFile).secureUrl];
       }
-    };
 
-    if (projectID) void fetchImageData();
+      const carouselItems: { type: 'image' | 'video', url: string }[] = images.map(url => ({ type: 'image', url }));
 
-    return () => {
-      isCurrentProject = false;
-    };
-  }, [
-    projectID,
-    imageList,
-    title,
-    description,
-    location,
-    softwareUsed,
-    projectType,
-    ProjectStatus,
-  ]);
+      if (response.link) {
+        carouselItems.push({ type: 'video', url: response.link });
+      }
 
-  const nextImage = useCallback(() => {
-    const imageCount = imageData?.images.length || 0;
-    if (imageCount > 0) {
+      setImageData({
+        title: response.projectTitle || response.title || "Untitled Project",
+        description: response.description || "No Scope available",
+        type: response.type || "Not specified",
+        otherType: response.otherType || "Not specified",
+        items: carouselItems,
+        department: response.department || "Not specified",
+        projectLocation:
+          response.location || response.projectLocation || "Not specified",
+        technologyUsed:
+          response.technologyused || response.technologyUsed || "Not specified",
+        designingSoftware: response.designingSoftware || "Not specified", // Added this line
+        projectStatus:
+          response.status || response.ProjectStatus || "Not specified",
+        softwareUsed: response.softwareUsed || "Not specified",
+      });
+
+      setCurrentIndex(0);
+    } catch {
+      setImageData(null);
+    }
+  };
+
+  useEffect(() => {
+    if (projectID) fetchImageData();
+  }, [projectID]);
+
+  const nextImage = () => {
+    if (imageData?.items?.length > 0) {
       setSlideDirection("next");
-      setCurrentIndex((prev) => (prev + 1) % imageCount);
+      setCurrentIndex((prev) => (prev + 1) % imageData.items.length);
     }
   }, [imageData?.images.length]);
 
   const prevImage = () => {
-    const imageCount = imageData?.images.length || 0;
-    if (imageCount > 0) {
+    if (imageData?.items?.length > 0) {
       setSlideDirection("prev");
-      setCurrentIndex((prev) => (prev - 1 + imageCount) % imageCount);
+      setCurrentIndex(
+        (prev) => (prev - 1 + imageData.items.length) % imageData.items.length
+      );
     }
   };
 
+  const isCurrentVideo = imageData?.items?.[currentIndex]?.type === 'video';
+
   // Automatic slide every 3 seconds
   useEffect(() => {
-    if ((imageData?.images.length || 0) > 1) {
+    if (imageData?.items?.length > 1 && !isCurrentVideo) {
       const interval = setInterval(() => {
         nextImage();
       }, 3000);
 
       return () => clearInterval(interval);
     }
-  }, [imageData?.images.length, nextImage]);
+  }, [imageData, currentIndex, isCurrentVideo]);
 
   return (
     <Dialog
@@ -198,24 +187,44 @@ export const ImageModal: React.FC<ImageModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-lg  overflow-auto"
     >
       <Dialog.Panel className="relative flex flex-col w-[90%] md:w-[60%]  bg-white rounded-2xl shadow-2xl overflow-auto">
-        {imageData.images.length > 0 ? (
+        {imageData?.items?.length > 0 ? (
           <div className="flex flex-col md:flex-col md:space-x-8 max-md:h-[95vh] md:overflow-hidden ">
             {/* Image Viewer */}
             <div className="relative flex items-center justify-center p-5 bg-gray-100 md:w-full overflow-hidden">
-              <img
-                src={imageData.images[currentIndex]}
-                alt={`Project image ${currentIndex + 1}`}
-                decoding="async"
-                fetchPriority="high"
-                className={`w-full h-[55vh] object-contain rounded-lg shadow-md transition-transform duration-2000 ease-in-out ${
-                  slideDirection === "next"
-                    ? "animate-slide-in-right"
-                    : slideDirection === "prev"
-                    ? "animate-slide-in-left"
-                    : ""
-                }`}
-                key={currentIndex}
-              />
+              {imageData.items[currentIndex].type === 'image' ? (
+                <img
+                  src={imageData.items[currentIndex].url}
+                  alt={`Project image ${currentIndex + 1}`}
+                  className={`w-full h-[55vh] object-contain rounded-lg shadow-md transition-transform duration-2000 ease-in-out ${
+                    slideDirection === "next"
+                      ? "animate-slide-in-right"
+                      : slideDirection === "prev"
+                      ? "animate-slide-in-left"
+                      : ""
+                  }`}
+                  key={currentIndex}
+                />
+              ) : (
+                <div
+                  className={`w-full h-[55vh] flex justify-center bg-black rounded-lg shadow-md transition-transform duration-2000 ease-in-out overflow-hidden ${
+                    slideDirection === "next"
+                      ? "animate-slide-in-right"
+                      : slideDirection === "prev"
+                      ? "animate-slide-in-left"
+                      : ""
+                  }`}
+                  key={currentIndex}
+                >
+                  <ReactPlayer
+                    src={imageData.items[currentIndex].url}
+                    width="100%"
+                    height="100%"
+                    playing={true}
+                    controls={true}
+                    onEnded={nextImage}
+                  />
+                </div>
+              )}
               <style>
                 {`
                   @keyframes slide-in-right {
@@ -246,7 +255,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
                   }
                 `}
               </style>
-              {imageData.images.length > 1 && (
+              {imageData.items.length > 1 && (
                 <>
                   <button
                     onClick={prevImage}

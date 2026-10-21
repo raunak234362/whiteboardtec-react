@@ -55,12 +55,12 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
       <div className="mx-auto my-16 lg:max-w-screen-lg xl:max-w-screen-xl px-4">
         <section className="rounded-3xl border-2 p-4 grid sm:grid-cols-1 lg:grid-cols-[60%_40%] gap-4 shadow-md bg-white">
            <div 
-            className={`order-2 flex flex-wrap justify-center max-md:order-1 p-2 rounded ${getEditClass("tagline")}`}
+            className={`order-2 m-4 max-md:order-1 p-2 rounded ${getEditClass("tagline")}`}
             onClick={(e) => handleClick(e, "tagline")}
           >
-            <div className="bg-[#6abd45] rounded-xl flex flex-wrap flex-col w-full h-fit shadow-2xl m-4 p-4">
+            <div className="bg-[#6abd45] rounded-xl flex flex-col justify-center w-full h-full shadow-2xl p-8">
               {data.headSection.tagline?.map((tag: string, index: number) => (
-                <h1 key={index} className="pb-2 text-2xl text-white font-semibold" dangerouslySetInnerHTML={{ __html: tag }} />
+                <h1 key={index} className="pb-4 text-2xl text-white font-semibold" dangerouslySetInnerHTML={{ __html: tag }} />
               ))}
             </div>
           </div>
@@ -150,21 +150,21 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
         onClick={(e) => handleClick(e, "treeData")}
       >
         <div className="mx-auto lg:max-w-screen-lg xl:max-w-screen-xl px-4">
-          <div className="my-2 text-3xl font-semibold text-black mb-6">
+          <div className="my-2 text-4xl font-semibold text-black mb-6">
             We continue to attract and retain the best talent because of
           </div>
-          <section className="grid grid-cols-1 p-2 mt-3 gap-y-5 gap-x-10 md:grid-cols-3">
+          <section className="grid grid-cols-1 p-2 mt-3 gap-y-5 gap-x-10 md:grid-cols-2">
             {data.treeData.map((item: any, index: number) => (
               <div
                 key={index}
                 className="bg-white border-2 shadow-md rounded-3xl p-6 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center gap-3 text-xl font-semibold text-black mb-4">
+                  <div className="flex items-center gap-3 text-2xl font-semibold text-black mb-4">
                     {item.icon && <img src={item.icon} alt="icon" className="w-10 h-10 object-contain" />}
                     <span dangerouslySetInnerHTML={{ __html: item.head }} />
                   </div>
-                  <div className="text-justify text-gray-600 text-md leading-relaxed" dangerouslySetInnerHTML={{ __html: item.body }} />
+                  <div className="text-gray-600 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: item.body }} />
                 </div>
               </div>
             ))}

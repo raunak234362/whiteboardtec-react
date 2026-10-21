@@ -38,6 +38,7 @@ import BlogDetails from "./pages/resources/BlogDetails.tsx";
 
 import Portal from "./pages/portal/Portal.tsx";
 import Careers from "./pages/careers/Careers.tsx";
+import { LifeAtwbt } from "./pages/why_us";
 import Connect from "./pages/connect/Connect.tsx";
 import {
   Admin,
@@ -58,6 +59,8 @@ import {
   EditProjectStation,
   EditCareers,
   EditConnect,
+  EditNotification,
+  WhyUs,
 } from "./pages/admin";
 import "tw-elements-react/dist/css/tw-elements-react.min.css";
 import GalleryImages from "./pages/ourFirm/GalleryImages.tsx";
@@ -106,6 +109,8 @@ const route = createBrowserRouter(
       <Route path="/our-work" element={<Portfolio />} />
       <Route path="/our-work/project-portfolio" element={<Portfolio />} />
       <Route path="/portal" element={<Portal />} />
+      <Route path="/why-us" element={<LifeAtwbt />} />
+      <Route path="/why-us/life-at-wbt" element={<LifeAtwbt />} />
       <Route path="/career" element={<Careers />} />
       <Route path="/connect" element={<Connect />} />
       <Route path="/resources" element={<Resources />} />
@@ -134,6 +139,8 @@ const route = createBrowserRouter(
       <Route path="/admin/services/pemb-detailing" element={<PEMBDetailing />} />
       <Route path="/admin/services/rebar-estimation" element={<RebarEstimation />} />
       <Route path="/admin/project-station" element={<EditProjectStation />} />
+      <Route path="/admin/why-us" element={<WhyUs />} />
+      <Route path="/admin/notification" element={<EditNotification />} />
     </Route>
   )
 );
