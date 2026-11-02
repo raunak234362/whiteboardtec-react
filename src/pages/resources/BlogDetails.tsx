@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Service from "../../config/service";
 import { blogInterface } from "../../config/interface";
+import { updateArticleSeo } from "../../utils/seo";
 
 export default function BlogDetails() {
   const { id } = useParams();
@@ -9,6 +10,14 @@ export default function BlogDetails() {
   const [blog, setBlog] = useState<blogInterface | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!blog) return;
+    const image = Array.isArray(blog.file) && blog.file.length > 0
+      ? (typeof blog.file[0] === "string" ? blog.file[0] : blog.file[0]?.path)
+      : undefined;
+    updateArticleSeo(window.location.pathname, blog.title, blog.content, blog.createdAt, image);
+  }, [blog]);
 
   useEffect(() => {
     async function fetchBlog() {

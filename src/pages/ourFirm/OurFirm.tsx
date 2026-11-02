@@ -48,16 +48,16 @@ function OurFirm({ previewData, onSectionClick }: { previewData?: any; onSection
 
           <div className={`flex flex-wrap justify-center order-2 max-md:order-1 ${getEditClass("visionMission")}`} onClick={(e) => handleClick(e, "visionMission")}>
             <div className="bg-[#6abd45] rounded-xl flex flex-wrap flex-col w-full h-fit shadow-2xl m-4 mr-8 p-4">
-              <h1 className="px-4 pt-2 text-3xl font-semibold text-white">
+              <h2 className="px-4 pt-2 text-3xl font-semibold text-white">
                 Vision
-              </h1>
+              </h2>
               <div
                 className="px-4 text-justify text-white text-md"
                 dangerouslySetInnerHTML={{ __html: data.visionMission.vision }}
               />
-              <h1 className="px-4 pt-4 text-3xl font-semibold text-white">
+              <h2 className="px-4 pt-4 text-3xl font-semibold text-white">
                 Mission
-              </h1>
+              </h2>
               <div
                 className="px-4 pb-4 text-justify text-white text-md"
                 dangerouslySetInnerHTML={{ __html: data.visionMission.mission }}
