@@ -101,7 +101,9 @@ export function updateSeo(pathname: string) {
   if (metadata.type === "service") {
     graph.push({ "@type": "Service", name: metadata.title.split(" | ")[0], description: metadata.description, provider: { "@id": `${siteUrl}/#organization` }, areaServed: ["United States", "Canada"] });
   }
-  let structuredData = document.getElementById("site-structured-data");
+  let structuredData = document.head.querySelector<HTMLScriptElement>(
+    "script#site-structured-data",
+  );
   if (!structuredData) {
     structuredData = document.createElement("script");
     structuredData.id = "site-structured-data";
@@ -123,7 +125,7 @@ export function updateArticleSeo(pathname: string, title: string, html: string, 
   upsertMeta('meta[property="og:url"]', "property", "og:url", canonical);
   upsertMeta('meta[property="og:type"]', "property", "og:type", "article");
   upsertMeta('meta[name="robots"]', "name", "robots", "index, follow");
-  let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalLink) canonicalLink.href = canonical;
   const data = {
     "@context": "https://schema.org",
