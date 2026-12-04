@@ -143,11 +143,13 @@ console.log("ApplicantsModal props:", { jobTitle, applicants });
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm whitespace-nowrap">
-                      {applicant.resume ? (
+                      {applicant.resume?.[0]?.path ? (
                         <a
-                          href={`${import.meta.env.VITE_IMG_URL}${
-                            applicant.resume[0]?.path
-                          }`}
+                          href={
+                            applicant.resume[0].path.startsWith("http")
+                              ? applicant.resume[0].path
+                              : `${import.meta.env.VITE_IMG_URL}${applicant.resume[0].path}`
+                          }
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[#6abd45] hover:underline font-semibold"
