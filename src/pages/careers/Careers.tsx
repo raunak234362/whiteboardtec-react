@@ -1,19 +1,50 @@
 import { useEffect, useState } from "react";
-import { PageBanner } from "../../components/banner";
-import { JobDescType } from ".";
+import { PageBanner, BannerPropType } from "../../components/banner";
+import { HeadSectionType, JobDescType } from ".";
 import JobBox from "./JobBox";
 import { Link } from "react-router-dom";
 import Service from "../../config/service";
 import careersData from "../../data/careers.json";
 
-function Careers({ previewData, onSectionClick }: { previewData?: any; onSectionClick?: (sectionId: string) => void }) {
+interface TreeItemType {
+  icon?: string;
+  head: string;
+  body: string;
+}
+
+interface CareersData {
+  banner: BannerPropType;
+  headSection: HeadSectionType;
+  campusRecruitment: {
+    title: string;
+    location: string;
+    jobType: string;
+    qualification: string;
+    registerUrl: string;
+    testUrl: string;
+    note: string;
+  };
+  treeData: TreeItemType[];
+  equalOpportunity: {
+    title: string;
+    body: string;
+    image?: string;
+  };
+}
+
+interface CareersProps {
+  previewData?: CareersData;
+  onSectionClick?: (sectionId: string) => void;
+}
+
+function Careers({ previewData, onSectionClick }: CareersProps) {
   const [job, setJob] = useState<JobDescType[]>([]);
 
   const fetchJob = async () => {
     try {
       const response = await Service.getJob();
-      const jobList = response.map((job: any) => ({
-        ...job,
+      const jobList = response.map((jobItem) => ({
+        ...jobItem,
       }));
       setJob(jobList);
     } catch (error) {
@@ -37,7 +68,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
     }
   };
 
-  const getEditClass = (_sectionId: string) => {
+  const getEditClass = () => {
     return isEditMode
       ? "relative cursor-pointer hover:ring-4 hover:ring-blue-500 hover:ring-opacity-50 transition-all duration-200 rounded-md"
       : "";
@@ -46,7 +77,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
   return (
     <>
       <div
-        className={getEditClass("banner")}
+        className={getEditClass()}
         onClick={(e) => handleClick(e, "banner")}
       >
         <PageBanner {...data.banner} />
@@ -55,7 +86,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
       <div className="mx-auto my-16 lg:max-w-screen-lg xl:max-w-screen-xl px-4">
         <section className="rounded-3xl border-2 p-4 grid sm:grid-cols-1 lg:grid-cols-[60%_40%] gap-4 shadow-md bg-white">
            <div 
-            className={`order-2 m-4 max-md:order-1 p-2 rounded ${getEditClass("tagline")}`}
+            className={`order-2 m-4 max-md:order-1 p-2 rounded ${getEditClass()}`}
             onClick={(e) => handleClick(e, "tagline")}
           >
             <div className="bg-[#6abd45] rounded-xl flex flex-col justify-center w-full h-full shadow-2xl p-8">
@@ -65,7 +96,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
             </div>
           </div>
           <div 
-            className={`order-1 m-4 leading-loose my-auto max-md:order-2 p-2 rounded ${getEditClass("headSection")}`}
+            className={`order-1 m-4 leading-loose my-auto max-md:order-2 p-2 rounded ${getEditClass()}`}
             onClick={(e) => handleClick(e, "headSection")}
           >
             <div className="text-3xl font-bold my-2 text-[#6abd45]" dangerouslySetInnerHTML={{ __html: data.headSection.title }} />
@@ -100,7 +131,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
           </section>
 
           <div 
-            className={`my-2 mt-12 px-2 p-2 rounded ${getEditClass("campusRecruitment")}`}
+            className={`my-2 mt-12 px-2 p-2 rounded ${getEditClass()}`}
             onClick={(e) => handleClick(e, "campusRecruitment")}
           >
             <div className="text-4xl font-semibold text-black">
@@ -146,7 +177,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
       </div>
 
       <div 
-        className={`py-12 bg-white ${getEditClass("treeData")}`}
+        className={`py-12 bg-white ${getEditClass()}`}
         onClick={(e) => handleClick(e, "treeData")}
       >
         <div className="mx-auto lg:max-w-screen-lg xl:max-w-screen-xl px-4">
@@ -154,7 +185,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
             We continue to attract and retain the best talent because of
           </div>
           <section className="grid grid-cols-1 p-2 mt-3 gap-y-5 gap-x-10 md:grid-cols-2">
-            {data.treeData.map((item: any, index: number) => (
+            {data.treeData.map((item, index) => (
               <div
                 key={index}
                 className="bg-white border-2 shadow-md rounded-3xl p-6 flex flex-col justify-between"
@@ -173,7 +204,7 @@ function Careers({ previewData, onSectionClick }: { previewData?: any; onSection
       </div>
 
       <div 
-        className={`bg-gray-100 py-12 ${getEditClass("equalOpportunity")}`}
+        className={`bg-gray-100 py-12 ${getEditClass()}`}
         onClick={(e) => handleClick(e, "equalOpportunity")}
       >
         <div className="mx-auto lg:max-w-screen-lg xl:max-w-screen-xl px-4">

@@ -5,6 +5,7 @@ type BannerPropType = {
     subheader?: string;
     image: string;
     height?: string;
+    leftWhiteGradient?: boolean;
 }
 
 export type {

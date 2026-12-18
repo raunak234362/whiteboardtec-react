@@ -2,7 +2,8 @@
   "banner": {
     "header": "Careers at",
     "subheader": "Whiteboard",
-    "image": "https://res.cloudinary.com/dp7yxzrgw/image/upload/v1753685619/banner-image/career-banner_ccqwcf.jpg"
+    "image": "https://res.cloudinary.com/dp7yxzrgw/image/upload/v1797599370/careerpagebackdrop3_1_cmylgj.png",
+    "leftWhiteGradient": true
   },
   "headSection": {
     "title": "Our people just don't get to work because they have to.",
