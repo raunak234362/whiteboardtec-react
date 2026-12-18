@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { Dialog } from "@headlessui/react";
 import ReactPlayer from "react-player";
 import Service from "../../config/service";
+import { optimizeCloudinaryImage } from "../../utils/optimizeCloudinaryImage";
 
 interface ImageModalProps {
   projectID: string;
@@ -16,21 +17,62 @@ interface ImageModalProps {
   initialIndex: number;
 }
 
+interface GalleryItem {
+  type: "image" | "video";
+  url: string;
+}
+
+interface GalleryImageData {
+  title: string;
+  description: string;
+  type: string;
+  otherType: string;
+  items: GalleryItem[];
+  department: string;
+  projectLocation: string;
+  technologyUsed: string;
+  designingSoftware: string;
+  projectStatus: string;
+  softwareUsed: string;
+}
+
 export const ImageModal: React.FC<ImageModalProps> = ({
   projectID,
   onClose,
+  imageList,
+  title,
+  description,
+  location,
+  softwareUsed,
+  projectType,
+  ProjectStatus,
 }) => {
-  const [imageData, setImageData] = useState<any>(null);
+  const [imageData, setImageData] = useState<GalleryImageData>({
+    title: title || "Untitled Project",
+    description: description || "No Scope available",
+    type: projectType || "Not specified",
+    otherType: "Not specified",
+    items: imageList.filter(Boolean).map((url) => ({
+      type: "image",
+      url: optimizeCloudinaryImage(url, 1600),
+    })),
+    department: "Not specified",
+    projectLocation: location || "Not specified",
+    technologyUsed: softwareUsed || "Not specified",
+    designingSoftware: "Not specified",
+    projectStatus: ProjectStatus || "Not specified",
+    softwareUsed: softwareUsed || "Not specified",
+  });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<"next" | "prev" | null>(
     null
   );
 
   interface GalleryFile {
-    secureUrl: string;
+    secureUrl?: string;
   }
   interface GalleryResponse {
-    images?: GalleryFile[] | string[] | GalleryFile;
+    images?: GalleryFile[] | string[] | GalleryFile | string;
     projectTitle?: string;
     title?: string;
     description?: string;
@@ -38,96 +80,138 @@ export const ImageModal: React.FC<ImageModalProps> = ({
     location?: string;
     projectLocation?: string;
     technologyused?: string;
-    designingSoftware?: string; // Add this key to the interface
+    technologyUsed?: string;
+    otherType?: string;
+    designingSoftware?: string;
     link?: string;
     status?: string;
     ProjectStatus?: string;
     softwareUsed?: string;
     type?: string;
-    [key: string]: any;
   }
 
-  const fetchImageData = async () => {
-    try {
-      const response: GalleryResponse = await Service.getGalleryProjectById(
-        projectID
-      );
-
-      let images: string[] = [];
-      if (Array.isArray(response.images)) {
-        if (typeof response.images[0] === "string") {
-          images = response.images as string[];
-        } else {
-          images = (response.images as GalleryFile[]).map((f) => f.secureUrl);
-        }
-      } else if (
-        response.images &&
-        "secureUrl" in (response.images as GalleryFile)
-      ) {
-        images = [(response.images as GalleryFile).secureUrl];
-      }
-
-      const carouselItems: { type: 'image' | 'video', url: string }[] = images.map(url => ({ type: 'image', url }));
-
-      if (response.link) {
-        carouselItems.push({ type: 'video', url: response.link });
-      }
-
-      setImageData({
-        title: response.projectTitle || response.title || "Untitled Project",
-        description: response.description || "No Scope available",
-        type: response.type || "Not specified",
-        otherType: response.otherType || "Not specified",
-        items: carouselItems,
-        department: response.department || "Not specified",
-        projectLocation:
-          response.location || response.projectLocation || "Not specified",
-        technologyUsed:
-          response.technologyused || response.technologyUsed || "Not specified",
-        designingSoftware: response.designingSoftware || "Not specified", // Added this line
-        projectStatus:
-          response.status || response.ProjectStatus || "Not specified",
-        softwareUsed: response.softwareUsed || "Not specified",
-      });
-
-      setCurrentIndex(0);
-    } catch {
-      setImageData(null);
-    }
-  };
-
   useEffect(() => {
-    if (projectID) fetchImageData();
-  }, [projectID]);
+    let isCurrentProject = true;
 
-  const nextImage = () => {
-    if (imageData?.items?.length > 0) {
+    setImageData({
+      title: title || "Untitled Project",
+      description: description || "No Scope available",
+      type: projectType || "Not specified",
+      otherType: "Not specified",
+      items: imageList.filter(Boolean).map((url) => ({
+        type: "image",
+        url: optimizeCloudinaryImage(url, 1600),
+      })),
+      department: "Not specified",
+      projectLocation: location || "Not specified",
+      technologyUsed: softwareUsed || "Not specified",
+      designingSoftware: "Not specified",
+      projectStatus: ProjectStatus || "Not specified",
+      softwareUsed: softwareUsed || "Not specified",
+    });
+    setCurrentIndex(0);
+
+    const fetchImageData = async () => {
+      try {
+        const response: GalleryResponse = await Service.getGalleryProjectById(
+          projectID
+        );
+
+        const responseImages = Array.isArray(response.images)
+          ? response.images
+          : response.images
+          ? [response.images]
+          : [];
+        const images = responseImages
+          .map((image) =>
+            typeof image === "string" ? image : image.secureUrl || ""
+          )
+          .filter(Boolean);
+        const carouselItems: GalleryItem[] = (
+          images.length > 0 ? images : imageList
+        )
+          .filter(Boolean)
+          .map((url) => ({
+            type: "image",
+            url: optimizeCloudinaryImage(url, 1600),
+          }));
+
+        if (response.link) {
+          carouselItems.push({ type: "video", url: response.link });
+        }
+
+        if (!isCurrentProject) return;
+
+        setImageData({
+          title: response.projectTitle || response.title || "Untitled Project",
+          description: response.description || "No Scope available",
+          type: response.type || "Not specified",
+          otherType: response.otherType || "Not specified",
+          items: carouselItems,
+          department: response.department || "Not specified",
+          projectLocation:
+            response.location || response.projectLocation || "Not specified",
+          technologyUsed:
+            response.technologyused || response.technologyUsed || "Not specified",
+          designingSoftware: response.designingSoftware || "Not specified",
+          projectStatus:
+            response.status || response.ProjectStatus || "Not specified",
+          softwareUsed: response.softwareUsed || "Not specified",
+        });
+        setCurrentIndex(0);
+      } catch (error) {
+        if (isCurrentProject) {
+          console.error("Failed to load gallery project details:", error);
+        }
+      }
+    };
+
+    if (projectID) void fetchImageData();
+
+    return () => {
+      isCurrentProject = false;
+    };
+  }, [
+    projectID,
+    imageList,
+    title,
+    description,
+    location,
+    softwareUsed,
+    projectType,
+    ProjectStatus,
+  ]);
+
+  const nextImage = useCallback(() => {
+    const itemCount = imageData.items.length;
+    if (itemCount > 0) {
       setSlideDirection("next");
-      setCurrentIndex((prev) => (prev + 1) % imageData.items.length);
+      setCurrentIndex((prev) => (prev + 1) % itemCount);
     }
-  };
+  }, [imageData.items.length]);
 
   const prevImage = () => {
-    if (imageData?.items?.length > 0) {
+    const itemCount = imageData.items.length;
+    if (itemCount > 0) {
       setSlideDirection("prev");
       setCurrentIndex(
-        (prev) => (prev - 1 + imageData.items.length) % imageData.items.length
+        (prev) => (prev - 1 + itemCount) % itemCount
       );
     }
   };
 
-  const isCurrentVideo = imageData?.items?.[currentIndex]?.type === 'video';
+  const isCurrentVideo = imageData.items[currentIndex]?.type === "video";
 
   // Automatic slide every 3 seconds
   useEffect(() => {
-    if (imageData?.items?.length > 1 && !isCurrentVideo) {
+    if (imageData.items.length > 1 && !isCurrentVideo) {
       const interval = setInterval(() => {
         nextImage();
       }, 3000);
 
       return () => clearInterval(interval);
     }
-  }, [imageData, currentIndex, isCurrentVideo]);
+  }, [imageData.items.length, currentIndex, isCurrentVideo, nextImage]);
 
   return (
     <Dialog
@@ -136,7 +220,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-lg  overflow-auto"
     >
       <Dialog.Panel className="relative flex flex-col w-[90%] md:w-[60%]  bg-white rounded-2xl shadow-2xl overflow-auto">
-        {imageData?.items?.length > 0 ? (
+        {imageData.items.length > 0 ? (
           <div className="flex flex-col md:flex-col md:space-x-8 max-md:h-[95vh] md:overflow-hidden ">
             {/* Image Viewer */}
             <div className="relative flex items-center justify-center p-5 bg-gray-100 md:w-full overflow-hidden">

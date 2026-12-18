@@ -2,9 +2,26 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Service from "../../config/service";
 import { ImageModal } from "./ImagePopup";
+import { optimizeCloudinaryImage } from "../../utils/optimizeCloudinaryImage";
 
 
 function GalleryImages() {
+  type GalleryApiProject = {
+    projectId?: string;
+    id?: string;
+    projectTitle?: string;
+    title?: string;
+    file?: {
+      secureUrl?: string;
+    };
+    projectDescription?: string;
+    description?: string;
+    projectLocation?: string;
+    projectType?: string;
+    technologyused?: string;
+    department?: string;
+  };
+
   type Project = {
     projectId: string;
     projectTitle: string;
@@ -39,9 +56,11 @@ function GalleryImages() {
       setIsLoading(true);
       setError(null);
       try {
-        const res = await Service.getGalleryByDepartment(department);
+        const res = (await Service.getGalleryByDepartment(
+          department
+        )) as unknown as GalleryApiProject[];
         setGalleryImg(
-          (res ?? []).map((item: any) => ({
+          (res ?? []).map((item) => ({
             projectId: item.projectId ?? item.id ?? "",
             projectTitle: item.projectTitle ?? item.title ?? "",
             file: item.file,
@@ -87,6 +106,9 @@ function GalleryImages() {
   };
 
   const techGroups = groupByTechnology(galleryImg);
+  const selectedProject = galleryImg.find(
+    (project) => project.projectId === selectedProjectID
+  );
 
   if (isLoading) {
     return (
@@ -132,9 +154,10 @@ function GalleryImages() {
           onClick={() => openModal(project)}
         >
           <img
-            src={project.file?.secureUrl || ""}
+            src={optimizeCloudinaryImage(project.file?.secureUrl || "", 640)}
             alt={project.projectTitle.toUpperCase()}
             loading="lazy"
+            decoding="async"
             className="object-cover w-full h-48"
           />
           <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-green-950 transition-opacity rounded-lg opacity-0 group-hover:opacity-95 bg-[#6abd45] bg-opacity-90">
@@ -208,13 +231,18 @@ function GalleryImages() {
           <ImageModal
             projectID={selectedProjectID}
             onClose={closeModal}
-            imageList={[]}
-            description=""
-            title={""}
-            location={""}
-            softwareUsed={""}
-            projectType={""}
-            ProjectStatus={""}
+            imageList={[
+              optimizeCloudinaryImage(
+                selectedProject?.file?.secureUrl || "",
+                640
+              ),
+            ]}
+            description={selectedProject?.projectDescription || ""}
+            title={selectedProject?.projectTitle || ""}
+            location={selectedProject?.projectLocation || ""}
+            softwareUsed={selectedProject?.technologyUsed || ""}
+            projectType={selectedProject?.projectType || ""}
+            ProjectStatus=""
             initialIndex={0}
           />
         )}
